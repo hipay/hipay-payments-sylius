@@ -118,7 +118,8 @@ final class NotificationProcessor implements NotificationProcessorInterface
             $action = HiPayStatus::getPaymentRequestAction($status) ?? PaymentRequestInterface::ACTION_STATUS;
             $paymentRequest = $this->paymentRequestProvider->createPaymentRequest($payment, $paymentMethod, $action, $this->sanitizePayloadForStorage($notification));
             if (null !== $notificationReceivedAt) {
-                $paymentRequest->setCreatedAt($notificationReceivedAt);
+                // Sylius maps created_at as a mutable datetime, rejected by DBAL 4 when immutable.
+                $paymentRequest->setCreatedAt(DateTime::createFromInterface($notificationReceivedAt));
             }
             $this->entityManager->persist($paymentRequest);
             $this->paymentRequestProvider->setProcessState($paymentRequest);

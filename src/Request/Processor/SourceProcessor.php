@@ -25,8 +25,6 @@ use HiPay\SyliusHiPayPlugin\Request\RequestContextInterface;
  */
 final class SourceProcessor implements PaymentOrderRequestProcessorInterface, CaptureRequestProcessorInterface
 {
-    private const PLUGIN_VERSION = '1.0.0';
-
     public function process(CommonRequest $request, RequestContextInterface $context): void
     {
         unset($context);
@@ -34,12 +32,13 @@ final class SourceProcessor implements PaymentOrderRequestProcessorInterface, Ca
         $syliusVersion = InstalledVersions::getPrettyVersion('sylius/sylius')
             ?? InstalledVersions::getPrettyVersion('sylius/core-bundle')
             ?? 'unknown';
+        $pluginVersion = InstalledVersions::getPrettyVersion('hipay/hipay-payments-sylius') ?? 'unknown';
 
         $request->source = [
             'source' => 'CMS',
             'brand' => 'Sylius',
             'brand_version' => $syliusVersion,
-            'integration_version' => self::PLUGIN_VERSION,
+            'integration_version' => ltrim($pluginVersion, 'v'),
         ];
     }
 }

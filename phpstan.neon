@@ -18,3 +18,8 @@ parameters:
     ignoreErrors:
         -
             identifier: missingType.iterableValue
+        # DBAL 4 dropped the flags argument (ignored at runtime), DBAL 3 still needs it to create the foreign keys.
+        -
+            message: '#^Method Doctrine\\DBAL\\Platforms\\AbstractPlatform::getCreateTableSQL\(\) invoked with 2 parameters, 1 required\.$#'
+            path: src/Migrations/*
+            reportUnmatched: false

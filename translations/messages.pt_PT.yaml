@@ -296,7 +296,7 @@ sylius_hipay_plugin:
         bizum: Bizum
         alma-3x: Alma 3x
         alma-4x: Alma 4x
-        przelewy24: Przelewy 24
+        przelewy24: Blik/P24
         bancomatpay: Bancomat Pay
         cb: CB
         visa: Visa

@@ -254,7 +254,7 @@ flowchart LR
 |-----------|----------------------|-------------|
 | [`CommonFieldsProcessorPayment`](../src/PaymentOrderRequest/Processor/CommonFieldsProcessorPayment.php) | `orderid`, `description`, `amount`, `currency`, `shipping`, `tax`, `operation` (Authorization vs Sale) | `context.order`, `context.payment`, `context.action`, clock |
 | [`CustomerBillingInfoProcessorPayment`](../src/PaymentOrderRequest/Processor/CustomerBillingInfoProcessorPayment.php) | `customerBillingInfo` | Billing address on order |
-| [`BrowserInfoProcessorPayment`](../src/PaymentOrderRequest/Processor/BrowserInfoProcessorPayment.php) | `device_fingerprint`, `ipaddr`, `browser_info` | `context.payload`, `RequestStack` |
+| [`BrowserInfoProcessorPayment`](../src/PaymentOrderRequest/Processor/BrowserInfoProcessorPayment.php) | `device_fingerprint`, `ipaddr`, `http_accept`, `device_channel` (browser), `browser_info` (including `ipaddr` and `http_accept`, even without JS data) | `context.payload`, `RequestStack` |
 | [`CallbackUrlsProcessorPayment`](../src/PaymentOrderRequest/Processor/CallbackUrlsProcessorPayment.php) | `accept_url`, `decline_url`, `pending_url`, `cancel_url`, `exception_url`, **`notify_url`** | Router; webhook route `sylius_hipay_plugin_webhook` |
 | [`CardPaymentMethodProcessorPayment`](../src/PaymentOrderRequest/Processor/CardPaymentMethodProcessorPayment.php) | `payment_product`, `one_click`, `multi_use`, **`paymentMethod`** (`CardTokenPaymentMethod`) | `context.payload` (`token`, `payment_product`, …), `gatewayConfig` (3DS mode) |
 

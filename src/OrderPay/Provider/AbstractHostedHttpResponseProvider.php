@@ -23,6 +23,7 @@ use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Model\PaymentInterface;
 use Sylius\Component\Payment\Model\PaymentRequestInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -34,6 +35,9 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * transaction state to the appropriate shop redirect. Concrete subclasses
  * exist only so each can be wired to its own gateway factory and diverge
  * later if needed.
+ *
+ * The request argument is a RequestConfiguration on Sylius 2.2 and a Request
+ * on Sylius 2.3, hence the union type on supports() and getResponse().
  */
 abstract class AbstractHostedHttpResponseProvider implements HttpResponseProviderInterface
 {
@@ -49,7 +53,7 @@ abstract class AbstractHostedHttpResponseProvider implements HttpResponseProvide
      * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
     public function supports(
-        RequestConfiguration $requestConfiguration,
+        RequestConfiguration|Request $requestConfiguration,
         PaymentRequestInterface $paymentRequest,
     ): bool {
         return in_array($paymentRequest->getAction(), [
@@ -63,7 +67,7 @@ abstract class AbstractHostedHttpResponseProvider implements HttpResponseProvide
     }
 
     public function getResponse(
-        RequestConfiguration $requestConfiguration,
+        RequestConfiguration|Request $requestConfiguration,
         PaymentRequestInterface $paymentRequest,
     ): Response {
         unset($requestConfiguration);

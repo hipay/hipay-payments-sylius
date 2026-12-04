@@ -15,6 +15,7 @@ namespace HiPay\SyliusHiPayPlugin\OrderPay\Handler;
 
 use Sylius\Bundle\CoreBundle\OrderPay\Handler\PaymentStateFlashHandlerInterface;
 use Sylius\Bundle\ResourceBundle\Controller\RequestConfiguration;
+use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Decorates Sylius's PaymentStateFlashHandler to suppress the native "info"
@@ -47,14 +48,21 @@ final class HiPayPaymentStateFlashHandlerDecorator implements PaymentStateFlashH
     ) {
     }
 
-    public function handle(RequestConfiguration $requestConfiguration, string $state): void
+    /**
+     * Sylius 2.2 passes a RequestConfiguration, Sylius 2.3 a Request.
+     */
+    public function handle(RequestConfiguration|Request $requestConfiguration, string $state): void
     {
-        $request = $requestConfiguration->getRequest();
+        $request = $requestConfiguration instanceof RequestConfiguration
+            ? $requestConfiguration->getRequest()
+            : $requestConfiguration;
 
         if (true === $request->attributes->get(self::REQUEST_ATTR_HIPAY_PAYMENT)) {
             return;
         }
 
+        // The argument is forwarded as received, so it always matches the installed Sylius version.
+        // @phpstan-ignore argument.type
         $this->decoratedHandler->handle($requestConfiguration, $state);
     }
 }

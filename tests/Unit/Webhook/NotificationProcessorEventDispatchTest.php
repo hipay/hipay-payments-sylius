@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Tests\HiPay\SyliusHiPayPlugin\Unit\Webhook;
 
+use DateTime;
+use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use HiPay\SyliusHiPayPlugin\Entity\AccountInterface;
@@ -199,7 +201,12 @@ final class NotificationProcessorEventDispatchTest extends TestCase
         $accountProvider = $this->createMock(AccountProviderInterface::class);
         $accountProvider->method('getByPayment')->willReturn($account);
 
+        $receivedAt = new DateTimeImmutable('2026-01-02 03:04:05');
         $paymentRequest = $this->createMock(PaymentRequestInterface::class);
+        // DBAL 4 rejects immutable dates on Sylius' mutable created_at column.
+        $paymentRequest->expects($this->once())->method('setCreatedAt')->with($this->callback(
+            static fn ($date): bool => $date instanceof DateTime && $date->format('c') === $receivedAt->format('c'),
+        ));
         $paymentRequestProvider = $this->createMock(PaymentRequestProviderInterface::class);
         $paymentRequestProvider->method('createPaymentRequest')->willReturn($paymentRequest);
         $paymentRequestProvider->expects($this->once())->method('setProcessState');
@@ -250,7 +257,7 @@ final class NotificationProcessorEventDispatchTest extends TestCase
         $processor->process('evt-info', [
             'transaction_reference' => 'ref-info',
             'status' => HiPayStatus::TransactionCreated->value,
-        ]);
+        ], $receivedAt);
 
         $this->assertInstanceOf(BeforeWebhookNotificationProcessedEvent::class, $dispatched[0]);
         $this->assertInstanceOf(AfterWebhookNotificationProcessedEvent::class, $dispatched[1]);

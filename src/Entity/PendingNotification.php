@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace HiPay\SyliusHiPayPlugin\Entity;
 
+use DateTime;
 use DateTimeInterface;
 use HiPay\SyliusHiPayPlugin\Webhook\PendingNotificationState;
 use Sylius\Resource\Model\TimestampableTrait;
@@ -156,7 +157,8 @@ class PendingNotification implements PendingNotificationInterface
 
     public function setAvailableAt(DateTimeInterface $availableAt): void
     {
-        $this->availableAt = $availableAt;
+        // Mapped as a mutable datetime: DBAL 4 rejects the immutable dates the clock returns.
+        $this->availableAt = DateTime::createFromInterface($availableAt);
     }
 
     public function getClaimedAt(): ?DateTimeInterface
@@ -166,7 +168,7 @@ class PendingNotification implements PendingNotificationInterface
 
     public function setClaimedAt(?DateTimeInterface $claimedAt): void
     {
-        $this->claimedAt = $claimedAt;
+        $this->claimedAt = null === $claimedAt ? null : DateTime::createFromInterface($claimedAt);
     }
 
     public function getProcessedAt(): ?DateTimeInterface
@@ -176,6 +178,6 @@ class PendingNotification implements PendingNotificationInterface
 
     public function setProcessedAt(?DateTimeInterface $processedAt): void
     {
-        $this->processedAt = $processedAt;
+        $this->processedAt = null === $processedAt ? null : DateTime::createFromInterface($processedAt);
     }
 }

@@ -16,6 +16,8 @@ namespace Tests\HiPay\SyliusHiPayPlugin\Unit\OrderPay\Handler;
 use HiPay\SyliusHiPayPlugin\OrderPay\Handler\HiPayPaymentStateFlashHandlerDecorator;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+use ReflectionNamedType;
 use Sylius\Bundle\CoreBundle\OrderPay\Handler\PaymentStateFlashHandlerInterface;
 use Sylius\Bundle\ResourceBundle\Controller\RequestConfiguration;
 use Symfony\Component\HttpFoundation\Request;
@@ -42,6 +44,8 @@ final class HiPayPaymentStateFlashHandlerDecoratorTest extends TestCase
 
         $this->inner->expects($this->never())->method('handle');
 
+        // Both argument types, whatever the installed Sylius version.
+        $this->decorator->handle($request, 'completed');
         $this->decorator->handle($config, 'completed');
     }
 
@@ -49,12 +53,11 @@ final class HiPayPaymentStateFlashHandlerDecoratorTest extends TestCase
     {
         $request = new Request();
 
-        $config = $this->createMock(RequestConfiguration::class);
-        $config->method('getRequest')->willReturn($request);
+        $argument = $this->createHandlerArgument($request);
 
-        $this->inner->expects($this->once())->method('handle')->with($config, 'failed');
+        $this->inner->expects($this->once())->method('handle')->with($argument, 'failed');
 
-        $this->decorator->handle($config, 'failed');
+        $this->decorator->handle($argument, 'failed');
     }
 
     public function testDelegatesWhenHiPayAttributeIsFalse(): void
@@ -62,11 +65,25 @@ final class HiPayPaymentStateFlashHandlerDecoratorTest extends TestCase
         $request = new Request();
         $request->attributes->set(HiPayPaymentStateFlashHandlerDecorator::REQUEST_ATTR_HIPAY_PAYMENT, false);
 
+        $this->inner->expects($this->once())->method('handle');
+
+        $this->decorator->handle($this->createHandlerArgument($request), 'completed');
+    }
+
+    /**
+     * Builds the argument the installed Sylius version passes to the handler:
+     * a RequestConfiguration on Sylius 2.2, the Request itself on Sylius 2.3.
+     */
+    private function createHandlerArgument(Request $request): RequestConfiguration|Request
+    {
+        $type = (new ReflectionMethod(PaymentStateFlashHandlerInterface::class, 'handle'))->getParameters()[0]->getType();
+        if ($type instanceof ReflectionNamedType && Request::class === $type->getName()) {
+            return $request;
+        }
+
         $config = $this->createMock(RequestConfiguration::class);
         $config->method('getRequest')->willReturn($request);
 
-        $this->inner->expects($this->once())->method('handle');
-
-        $this->decorator->handle($config, 'completed');
+        return $config;
     }
 }

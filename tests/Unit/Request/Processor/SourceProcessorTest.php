@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Tests\HiPay\SyliusHiPayPlugin\Unit\Request\Processor;
 
+use Composer\InstalledVersions;
 use HiPay\Fullservice\Gateway\Request\Maintenance\MaintenanceRequest;
 use HiPay\Fullservice\Gateway\Request\Order\OrderRequest;
 use HiPay\SyliusHiPayPlugin\Request\Processor\SourceProcessor;
@@ -30,7 +31,10 @@ final class SourceProcessorTest extends TestCase
         $this->assertSame('CMS', $request->source['source']);
         $this->assertSame('Sylius', $request->source['brand']);
         $this->assertArrayHasKey('brand_version', $request->source);
-        $this->assertArrayHasKey('integration_version', $request->source);
+        $this->assertSame(
+            ltrim((string) InstalledVersions::getPrettyVersion('hipay/hipay-payments-sylius'), 'v'),
+            $request->source['integration_version'],
+        );
     }
 
     public function testItSetsSourceOnACaptureMaintenanceRequest(): void

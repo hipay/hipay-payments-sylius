@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace HiPay\SyliusHiPayPlugin\Entity;
 
+use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Sylius\Component\Customer\Model\CustomerInterface;
@@ -143,7 +144,7 @@ class SavedCard implements SavedCardInterface
 
     public function setCreatedAt(?DateTimeInterface $createdAt): void
     {
-        $this->createdAt = $createdAt;
+        $this->createdAt = null === $createdAt ? null : DateTime::createFromInterface($createdAt);
     }
 
     public function getUpdatedAt(): ?DateTimeInterface
@@ -153,7 +154,7 @@ class SavedCard implements SavedCardInterface
 
     public function setUpdatedAt(?DateTimeInterface $updatedAt): void
     {
-        $this->updatedAt = $updatedAt;
+        $this->updatedAt = null === $updatedAt ? null : DateTime::createFromInterface($updatedAt);
     }
 
     public function isExpired(): bool

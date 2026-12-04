@@ -7,6 +7,56 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-04
+
+This release adds support for **Sylius 2.3** (Symfony 7.4, Doctrine DBAL 4)
+while keeping Sylius 2.0 to 2.2 supported. It also completes the **3DS
+browser data** sent to HiPay, renames Przelewy24 to **Blik/P24**, aligns the
+**PostgreSQL schema** with what Sylius expects and reports the real plugin
+version to HiPay. **Upgrading is required to run the plugin on Sylius 2.3,
+and recommended for shops on PostgreSQL or offering Przelewy24.**
+
+### Upgrade notes
+
+- Run `bin/console doctrine:migrations:migrate` after upgrading. On
+  PostgreSQL it converts the HiPay table ids to sequences (existing ids
+  are kept); on every database it sets the `hipay_saved_card.authorized`
+  default to `false`.
+- On Sylius 2.3, use PHP 8.3 or later and Sylius 2.3.3 or later.
+- To show `Blik/P24` at checkout, rename the Sylius payment method that
+  uses the `przelewy24` payment product.
+
+### Added
+
+- **Sylius 2.3 support** (Symfony 7.4, Doctrine DBAL 4, Symfony UX Live
+  Component 3), alongside Sylius 2.0 to 2.2. Sylius 2.3 requires PHP 8.3
+  or later; use Sylius 2.3.3 or later, earlier 2.3 versions have security
+  advisories.
+
+### Changed
+
+- **Przelewy24:** the checkout shows the new Blik/P24 logo and the admin
+  names the payment product `Blik/P24`. The payment product code stays
+  `przelewy24`. The name shown at checkout comes from the Sylius payment
+  method: rename it to `Blik/P24` to match.
+
+### Fixed
+
+- **3DS browser data:** `browser_info` now carries `ipaddr` and
+  `http_accept` (the request `Accept` header, `*/*` by default), even when
+  the checkout JavaScript sends no browser data. The order request also
+  sets the root `http_accept` and `device_channel` (browser).
+- **PostgreSQL schema:** the ids of the HiPay tables now use the
+  `<table>_id_seq` sequences expected by Sylius, instead of auto increment
+  columns, so `doctrine:schema:validate` no longer reports the plugin
+  tables. Run `doctrine:migrations:migrate` after upgrading: existing ids
+  and sequences are kept.
+- **Saved cards:** `hipay_saved_card.authorized` defaults to `false` in the
+  database, like the Doctrine mapping, instead of `true`.
+- **HiPay source:** `source.integration_version`, sent with the order and
+  capture requests, now reports the installed plugin version read from
+  Composer, instead of `1.0.0` for every release.
+
 ## [1.2.0] - 2026-11-26
 
 This release improves the **basket sent to HiPay** for shops that combine

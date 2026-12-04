@@ -856,7 +856,7 @@ sylius_fixtures:
                                         maximum_amount: 5000000
                                         expiration_limit: '1'
                             -   code: 'przelewy24'
-                                name: 'Przelewy 24'
+                                name: 'Blik/P24'
                                 channels: [ 'FASHION_WEB_PLN' ]
                                 usePayum: false
                                 enabled: true

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Tests\HiPay\SyliusHiPayPlugin\Unit\PaymentOrderRequest\Processor;
 
+use HiPay\Fullservice\Enum\ThreeDSTwo\DeviceChannel;
 use HiPay\Fullservice\Gateway\Request\Order\OrderRequest;
 use HiPay\SyliusHiPayPlugin\Entity\AccountInterface;
 use HiPay\SyliusHiPayPlugin\PaymentOrderRequest\PaymentOrderRequestContext;
@@ -124,26 +125,81 @@ final class BrowserInfoProcessorPaymentTest extends TestCase
         $this->assertSame('Mozilla/5.0', $orderRequest->browser_info->http_user_agent);
     }
 
-    public function testProcessDoesNotSetBrowserInfoWhenMissingFromPayload(): void
+    public function testProcessSetsServerSideFieldsOnlyWhenBrowserInfoIsMissingFromPayload(): void
     {
-        $this->requestStack->push(Request::create('/'));
+        $this->requestStack->push(
+            Request::create('/', server: ['REMOTE_ADDR' => '192.168.1.42', 'HTTP_ACCEPT' => 'text/html']),
+        );
         $context = $this->createContext(['token' => 'tok_123']);
         $orderRequest = new OrderRequest();
 
         $this->processor->process($orderRequest, $context);
 
-        $this->assertNull($orderRequest->browser_info);
+        $this->assertNotNull($orderRequest->browser_info);
+        $this->assertSame('192.168.1.42', $orderRequest->browser_info->ipaddr);
+        $this->assertSame('text/html', $orderRequest->browser_info->http_accept);
+        $this->assertNull($orderRequest->browser_info->http_user_agent);
+        $this->assertNull($orderRequest->browser_info->screen_width);
     }
 
-    public function testProcessDoesNotSetBrowserInfoWhenBrowserInfoIsNotArray(): void
+    public function testProcessSetsServerSideFieldsWhenBrowserInfoIsNotArray(): void
     {
-        $this->requestStack->push(Request::create('/'));
+        $this->requestStack->push(Request::create('/', server: ['REMOTE_ADDR' => '192.168.1.42']));
         $context = $this->createContext(['browser_info' => 'invalid_string']);
         $orderRequest = new OrderRequest();
 
         $this->processor->process($orderRequest, $context);
 
-        $this->assertNull($orderRequest->browser_info);
+        $this->assertNotNull($orderRequest->browser_info);
+        $this->assertSame('192.168.1.42', $orderRequest->browser_info->ipaddr);
+        $this->assertNull($orderRequest->browser_info->http_user_agent);
+    }
+
+    public function testProcessSetsDeviceChannelToBrowser(): void
+    {
+        $this->requestStack->push(Request::create('/'));
+        $orderRequest = new OrderRequest();
+
+        $this->processor->process($orderRequest, $this->createContext([]));
+
+        $this->assertSame(DeviceChannel::BROWSER, $orderRequest->device_channel);
+    }
+
+    public function testProcessUsesAcceptHeaderAtRootAndInBrowserInfo(): void
+    {
+        $this->requestStack->push(Request::create('/', server: ['HTTP_ACCEPT' => 'application/json']));
+        $context = $this->createContext(['browser_info' => ['language' => 'fr-FR']]);
+        $orderRequest = new OrderRequest();
+
+        $this->processor->process($orderRequest, $context);
+
+        $this->assertSame('application/json', $orderRequest->http_accept);
+        $this->assertSame('application/json', $orderRequest->browser_info->http_accept);
+        $this->assertSame($orderRequest->ipaddr, $orderRequest->browser_info->ipaddr);
+        $this->assertSame('fr-FR', $orderRequest->browser_info->language);
+    }
+
+    public function testProcessFallsBackToWildcardAcceptWhenHeaderIsMissing(): void
+    {
+        $this->requestStack->push(Request::create('/'));
+        $request = $this->requestStack->getCurrentRequest();
+        $request->headers->remove('Accept');
+        $orderRequest = new OrderRequest();
+
+        $this->processor->process($orderRequest, $this->createContext([]));
+
+        $this->assertSame('*/*', $orderRequest->http_accept);
+        $this->assertSame('*/*', $orderRequest->browser_info->http_accept);
+    }
+
+    public function testProcessFallsBackToWildcardAcceptAndDefaultIpWhenNoRequest(): void
+    {
+        $orderRequest = new OrderRequest();
+
+        $this->processor->process($orderRequest, $this->createContext([]));
+
+        $this->assertSame('*/*', $orderRequest->browser_info->http_accept);
+        $this->assertSame('0.0.0.0', $orderRequest->browser_info->ipaddr);
     }
 
     public function testProcessUsesBrowserInfoDefaultsWhenKeysAreMissing(): void

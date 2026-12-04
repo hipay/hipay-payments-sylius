@@ -15,6 +15,7 @@ namespace Tests\HiPay\SyliusHiPayPlugin\Unit\Logging;
 
 use HiPay\SyliusHiPayPlugin\Entity\AccountInterface;
 use HiPay\SyliusHiPayPlugin\Logging\HiPayLogger;
+use Monolog\Handler\TestHandler;
 use Monolog\Logger;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -72,5 +73,17 @@ final class HiPayLoggerTest extends TestCase
         $this->logger->info('first');
         $this->logger->setAccount(null);
         $this->logger->info('second');
+    }
+
+    public function testMasksNestedBrowserInfoIpAddress(): void
+    {
+        $handler = new TestHandler();
+        $logger = new HiPayLogger(new Logger('inner'), new Logger('base', [$handler]));
+
+        $logger->info('msg', ['order_request' => ['ipaddr' => '192.168.1.42', 'browser_info' => ['ipaddr' => '192.168.1.42', 'http_accept' => '*/*']]]);
+
+        $context = $handler->getRecords()[0]->context;
+        $this->assertStringNotContainsString('192.168.1.42', (string) json_encode($context));
+        $this->assertSame('*/*', $context['order_request']['browser_info']['http_accept']);
     }
 }

@@ -13,6 +13,9 @@ Composer package: [`hipay/hipay-payments-sylius`](https://packagist.org/packages
 | Sylius Version | PHP Version  | Symfony Version |
 |----------------|--------------|-----------------|
 | 2.0, 2.1, 2.2  | 8.2 - 8.3 - 8.4 | 7.4          |
+| 2.3            | 8.3 - 8.4       | 7.4          |
+
+> On Sylius 2.3, use 2.3.3 or later: earlier 2.3 versions have security advisories.
 
 > Node.js 22.x (see `.nvmrc`) is required only to build Stimulus / Encore assets in the **test application**, not in your Sylius application itself.
 
@@ -99,6 +102,8 @@ The plugin ships Doctrine migrations for its own tables (`hipay_account`, `hipay
 ```bash
 php bin/console doctrine:migrations:migrate
 ```
+
+Run this command again after each plugin upgrade. On PostgreSQL, version 1.3.0 converts the HiPay table ids to the sequences Sylius expects; existing ids are kept.
 
 The defaults (30s tick, 180s buffer, 50 rows per batch, 8 retries with exponential backoff) work out of the box. You may override them in your application by redefining the relevant plugin parameters — see [docs/webhook-async-processing.md](docs/webhook-async-processing.md).
 
@@ -192,7 +197,7 @@ In the Sylius admin panel:
 
 The same account can be linked to several HiPay payment methods (cards,
 Apple Pay, Bancontact, iDEAL, Multibanco, MB Way, Alma, Bizum,
-Bancomat Pay, Przelewy24, Oney, PayPal). Create
+Bancomat Pay, Blik/P24, Oney, PayPal). Create
 additional accounts under **HiPay → Accesses** if you need to separate
 test from production credentials, or to use distinct merchant accounts
 per channel.
@@ -244,7 +249,7 @@ Official HiPay documentation (notifications, transaction status, Hosted Fields) 
 | Alma 4x | `alma-4x` | FR |
 | Bizum | `bizum` | ES |
 | Bancomat Pay | `bancomatpay` | IT |
-| Przelewy24 | `przelewy24` | PL |
+| Blik/P24 | `przelewy24` | PL |
 
 Additional products can be added without modifying the plugin — see [docs/add-payment-product.md](docs/add-payment-product.md).
 
